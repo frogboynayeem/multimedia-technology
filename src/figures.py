@@ -272,7 +272,7 @@ def plot_bars_ci(df: pd.DataFrame, out_path: Path) -> None:
     specs = [
         ("tpr_at_1fpr", "tpr_ci_low", "tpr_ci_high", "AudioSeal TPR @ 1% FPR", (0, 1.08)),
         ("pesq_mean", "pesq_ci_low", "pesq_ci_high", "Wideband PESQ (16 kHz)", (0.8, 4.7)),
-        ("wer_wm", "wer_wm_ci_low", "wer_wm_ci_high", "Whisper large-v3-turbo WER", (0, max(0.12, float(order["wer_wm_ci_high"].max()) * 1.15))),
+        ("wer_wm", "wer_wm_ci_low", "wer_wm_ci_high", "Whisper base.en WER (n=15)", (0, max(0.12, float(order["wer_wm_ci_high"].max()) * 1.15))),
     ]
     for ax, (m, lo, hi, title, xlim) in zip(axes, specs):
         vals = order[m].to_numpy(dtype=np.float64)

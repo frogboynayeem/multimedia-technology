@@ -190,7 +190,7 @@ def build_deck(results_dir: Path, figures_dir: Path, demos_dir: Path, out_path: 
 
     add_bullets(s, 0.8, 1.75, 11.7, 1.8, [
         "Q1 (Survival):  Do neural codecs & AI denoisers erase AudioSeal where traditional codecs preserve it?",
-        "Q2 (Utility):  When erased, is speech still clean (PESQ/STOI) and usable by ASR (Whisper large-v3-turbo WER)?",
+        "Q2 (Utility):  When erased, is speech still clean (PESQ/STOI) and usable by ASR (Whisper base.en WER)?",
         "Q3 (Frontier):  What is the Rate–Utility–Provenance Pareto frontier across 14 codec/enhancer conditions?",
     ], font_size=19, color=NAVY)
 
@@ -229,7 +229,7 @@ def build_deck(results_dir: Path, figures_dir: Path, demos_dir: Path, out_path: 
     add_card(s, 7.1, 4.0, 5.4, 1.9, "Zero Data Leakage",
              "Unit test enforces zero utterance-ID and zero speaker-ID overlap between dev-clean (calibration) and test-clean (final reporting).", GREEN)
     add_footer(s, 5, TOTAL)
-    add_notes(s, "Explain our strict dev/test separation. All 40 dev speakers are completely disjoint from the 40 test speakers. Every condition evaluates 400 test clips (200 watermarked + 200 clean controls).")
+    add_notes(s, "Explain our strict dev/test separation. All 40 dev speakers are completely disjoint from the 40 test speakers. Every codec/reference condition evaluates 100 test clips (50 watermarked + 50 clean controls); ClearerVoice FRCRN ran on n=4 pairs due to CPU runtime.")
 
     # Slide 6: Method Design & Alternatives
     s = prs.slides.add_slide(blank); set_bg(s, BG_LIGHT)
@@ -247,7 +247,7 @@ def build_deck(results_dir: Path, figures_dir: Path, demos_dir: Path, out_path: 
     add_card(s, 0.65, 4.55, 5.8, 1.9, "Threshold Calibration (dev-clean ONLY)",
              f"Frozen threshold τ = {thr:.4f} set at the 99th percentile of pooled dev-clean unwatermarked controls ({summary['calibration']['n_dev_neg_pooled']} clips). Never tuned on test-clean.", NAVY)
     add_card(s, 6.85, 4.55, 5.8, 1.9, "Alternatives Considered",
-             "We used AudioSeal (localized, deployed) over SilentCipher; faster-whisper large-v3-turbo FP16 over Whisper base for modern ASR utility; cross-correlation lag removal over naive truncation to avoid unfair PESQ penalties.", AMBER)
+             "We used AudioSeal (localized, deployed) over SilentCipher; faster-whisper base.en (INT8 CPU, n=15) for local execution while Kaggle GPU queued (large-v3-turbo FP16 script ready in repo); cross-correlation lag removal over naive truncation.", AMBER)
     add_footer(s, 6, TOTAL)
     add_notes(s, "Walk through the four-stage pipeline. Emphasize ffprobe bitrate verification, cross-correlation delay alignment (removing codec priming delays), and frozen dev-clean 1% FPR threshold.")
 
@@ -362,7 +362,7 @@ def build_deck(results_dir: Path, figures_dir: Path, demos_dir: Path, out_path: 
     s = prs.slides.add_slide(blank); set_bg(s, BG_LIGHT)
     add_header(s, "6. Robustness & Limitations", "What This Study Does and Does Not Claim")
     add_card(s, 0.75, 1.75, 5.7, 2.15, "Scope Limitations",
-             "• English read speech only (LibriSpeech clean).\n• One watermark scheme (Meta AudioSeal 16 kHz).\n• One ASR model (Whisper large-v3-turbo FP16).\n• Simulated codec passes (optional WhatsApp check deferred).", AMBER)
+             "• English read speech only (LibriSpeech clean, n=50 pairs).\n• One watermark scheme (Meta AudioSeal 16 kHz).\n• One ASR model (Whisper base.en INT8 CPU, n=15/cond).\n• ClearerVoice FRCRN n=4 pairs; WhatsApp check deferred.", AMBER)
     add_card(s, 6.85, 1.75, 5.7, 2.15, "Methodological Rigor",
              "• Zero test-set tuning: 1% FPR threshold frozen on dev-clean.\n• 95% speaker-level cluster bootstrap CIs (2,000 resamples).\n• ffprobe-verified bitrates & cross-correlation lag alignment.\n• Full negative controls evaluated under every condition.", GREEN)
     add_card(s, 0.75, 4.25, 11.8, 1.75, "AI Assistance Disclosure",

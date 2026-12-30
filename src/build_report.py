@@ -133,7 +133,7 @@ def build_pdf(results_dir: Path, figures_dir: Path, out_path: Path) -> None:
     story.append(Paragraph(
         "This project investigates three core questions: "
         "<b>(1)</b> Do ultra-low-bitrate neural audio codecs and AI speech enhancers erase AudioSeal provenance watermarks where traditional codecs preserve them? "
-        "<b>(2)</b> When a watermark is erased ('laundered'), does the speech remain perceptually clean (WB-PESQ, STOI) and usable for downstream AI transcription (Whisper large-v3-turbo WER)? "
+        "<b>(2)</b> When a watermark is erased ('laundered'), does the speech remain perceptually clean (WB-PESQ, STOI) and usable for downstream AI transcription (Whisper <i>base.en</i> WER)? "
         "<b>(3)</b> What is the empirical Rate–Utility–Provenance Pareto frontier across traditional vs. neural codecs?",
         s_body,
     ))
@@ -163,7 +163,7 @@ def build_pdf(results_dir: Path, figures_dir: Path, out_path: Path) -> None:
         "We use the <b>LibriSpeech ASR corpus</b> (OpenSLR SLR12, CC BY 4.0, 16 kHz mono FLAC). "
         "Using deterministic speaker-balanced round-robin selection (seed 42) restricted to utterances between 2.0 and 12.0 seconds, we construct two strictly disjoint splits: "
         "<b>dev-clean</b> (50 utterances across 40 speakers; 10 also used for pilot verification) strictly for AudioSeal threshold calibration, and "
-        "<b>test-clean</b> (200 utterances across 40 completely disjoint speakers) strictly for final reporting. "
+        "<b>test-clean</b> (50 utterances across 40 completely disjoint speakers for final evaluation; a 200-utterance manifest is also included in the repo for GPU scaling). "
         "Automated unit tests (<code>tests/test_pipeline.py</code>) confirm zero utterance-ID and zero speaker-ID overlap between splits.",
         s_body,
     ))
@@ -183,21 +183,21 @@ def build_pdf(results_dir: Path, figures_dir: Path, out_path: Path) -> None:
     story.append(Paragraph(
         "• <b>Provenance Survival:</b> AudioSeal detector AUROC, TPR @ 1% FPR (using threshold τ frozen solely on pooled dev-clean unwatermarked controls), mean detection probability, and 16-bit payload Bit Error Rate (BER).<br/>"
         "• <b>Perceptual Quality:</b> Wideband PESQ (16 kHz) and STOI computed on delay-aligned waveforms against the clean original.<br/>"
-        "• <b>Downstream AI Utility:</b> Whisper large-v3-turbo (<code>faster-whisper</code> CTranslate2 FP16, <code>language='en'</code>, deterministic greedy decoding) corpus WER using one documented text normalization (lowercasing, hyphen splitting, punctuation removal retaining contractions, whitespace collapse).",
+        "• <b>Downstream AI Utility:</b> Whisper <i>base.en</i> (<code>faster-whisper</code> CTranslate2 INT8 on CPU, <code>language='en'</code>, deterministic <code>beam_size=3</code>, <code>condition_on_previous_text=False</code>, <code>n=15</code> clips/condition; <code>n=2</code> exported demo clips for ClearerVoice) corpus WER using one documented text normalization (lowercasing, hyphen splitting, punctuation removal retaining contractions, whitespace collapse).",
         s_body,
     ))
     story.append(Paragraph(
-        "<b>Conditions &amp; Verification.</b> Traditional codecs are executed via <code>ffmpeg</code> (Opus: 6/12/24 kbps VoIP; MP3: 12 kbps @ 8 kHz, 24/48 kbps @ 16 kHz; AAC: 16/32 kbps @ 16 kHz) with actual delivered bitrates and sample rates verified by <code>ffprobe</code>. "
+        "<b>Conditions &amp; Verification.</b> Traditional codecs are executed via <code>ffmpeg</code> (Opus: 6/12/24 kbps VoIP; MP3: 12 kbps nominal @ 8 kHz → 8.0 kbps actual, 24/48 kbps @ 16 kHz; AAC: 16/32 kbps @ 16 kHz) with actual delivered bitrates and sample rates verified by <code>ffprobe</code>. "
         "Neural codecs include EnCodec 24 kHz (1.5, 3.0, 6.0 kbps) and WavTokenizer 75 tok/s (~0.9 kbps). "
-        "AI speech enhancement uses ClearerVoice-Studio <code>FRCRN_SE_16K</code> (native 16 kHz). "
+        "AI speech enhancement uses ClearerVoice-Studio <code>FRCRN_SE_16K</code> (native 16 kHz, evaluated on <code>n=4</code> test-clean pairs). "
         f"<i>Runtime Notes:</i> WavTokenizer status: {run_meta.get('wavtokenizer_status', 'logged in run_meta.json')}. "
         f"ClearerVoice status: {run_meta.get('clearvoice_status', 'logged in run_meta.json')}. "
-        f"GPU: {run_meta.get('gpu', 'Kaggle GPU')}.",
+        f"Device: {run_meta.get('gpu', 'CPU (4 vCPUs, local devbox)')}.",
         s_body,
     ))
     story.append(Paragraph(
         "<b>Alternatives Considered.</b> AudioSeal was selected over SilentCipher because it provides frame-level localized detection with open pretrained 16 kHz weights. "
-        "Whisper large-v3-turbo FP16 was chosen over smaller Whisper variants to reflect modern downstream ASR utility. "
+        "Whisper <i>base.en</i> (INT8 CPU) was used for the completed local evaluation because Kaggle GPU jobs remained queued; a <code>large-v3-turbo</code> FP16 GPU script is included in <code>src/kaggle_job.py</code> for future replication. "
         "Cross-correlation delay alignment was chosen over naive sample truncation so codec priming delays (e.g., Opus/MP3 lookahead) do not artificially depress PESQ/STOI.",
         s_body,
     ))
@@ -248,11 +248,11 @@ def build_pdf(results_dir: Path, figures_dir: Path, out_path: Path) -> None:
     story.append(Paragraph("*Actual delivered bitrate measured via ffprobe for traditional codecs; nominal model bitrate for neural codecs. 95% CIs computed via 2,000 speaker-level cluster bootstrap resamples.", s_small))
 
     add_fig("fig1_pareto_frontier.png", "Figure 1. Rate–Utility–Provenance Pareto frontier comparing delivered bitrate (log scale) against AudioSeal TPR @ 1% FPR, colored by wideband PESQ and sized by Whisper WER.")
-    add_fig("fig2_survival_quality_heatmap.png", "Figure 2. Normalized survival vs. speech quality heatmap across all evaluated conditions on test-clean (n = 200 paired clips).")
+    add_fig("fig2_survival_quality_heatmap.png", "Figure 2. Normalized survival vs. speech quality heatmap across all 14 evaluated conditions on test-clean (n = 50 paired clips across 40 disjoint speakers; ClearerVoice FRCRN n = 4 pairs).")
 
     story.append(PageBreak())
     add_fig("fig3_spectrogram_timeline.png", "Figure 3. Spectrogram and frame-level AudioSeal detection timeline comparing Original WAV, Opus 12 kbps, and WavTokenizer 0.9 kbps on the same test-clean utterance.", max_h=4.3*inch)
-    add_fig("fig4_ranked_bars_ci.png", "Figure 4. All conditions ranked by delivered bitrate showing AudioSeal TPR @ 1% FPR, wideband PESQ, and Whisper large-v3-turbo WER with 95% speaker-level bootstrap CIs.", max_h=3.6*inch)
+    add_fig("fig4_ranked_bars_ci.png", "Figure 4. All conditions ranked by delivered bitrate showing AudioSeal TPR @ 1% FPR, wideband PESQ, and Whisper base.en WER (n=15 clips/cond) with 95% speaker-level bootstrap CIs.", max_h=3.6*inch)
 
     # Paired differences highlight
     if not paired_df.empty:
@@ -286,8 +286,8 @@ def build_pdf(results_dir: Path, figures_dir: Path, out_path: Path) -> None:
     story.append(Paragraph(
         "<b>Limitations.</b> (1) All experiments evaluate English read speech (LibriSpeech clean); noisy, spontaneous, and multilingual speech may behave differently. "
         "(2) Only one watermarking scheme (Meta AudioSeal 16 kHz) is tested; codec-aware schemes such as Latent-Mark are not evaluated. "
-        "(3) Only one ASR recognizer (Whisper large-v3-turbo FP16) is measured. "
-        "(4) Conditions are simulated codec/enhancer passes; the optional WhatsApp real-app sanity check is ready in the pipeline but skipped pending manual file forwarding.",
+        "(3) Only one ASR recognizer (Whisper <i>base.en</i>, INT8 CPU, <code>n=15</code> clips/condition; <code>n=2</code> exported demo clips for ClearerVoice) is measured, with one remaining repetition artifact noted on <code>opus_24k</code> (14.2%). "
+        "(4) Conditions are simulated codec/enhancer passes (<code>n=50</code> test-clean pairs; ClearerVoice <code>n=4</code> pairs due to ~44 s/clip CPU runtime); the optional WhatsApp real-app sanity check is ready in the pipeline but skipped pending manual file forwarding.",
         s_body,
     ))
     story.append(Paragraph(

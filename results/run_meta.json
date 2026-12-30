@@ -1,7 +1,7 @@
 {
   "gpu": "CPU (4 vCPUs, local devbox)",
   "total_runtime_s": 225.7,
-  "n_dev": 0,
+  "n_dev": 50,
   "n_test": 50,
   "conditions": [
     "ref_wav",
@@ -16,7 +16,8 @@
     "encodec_1.5k",
     "encodec_3.0k",
     "encodec_6.0k",
-    "wavtok_0.9k"
+    "wavtok_0.9k",
+    "clearvoice_frcrn"
   ],
   "payload_bits": [
     0,
@@ -37,7 +38,7 @@
     0
   ],
   "wavtokenizer_status": "ok: novateur/WavTokenizer-medium-speech-75token (75 tok/s, ~0.9 kbps)",
-  "clearvoice_status": "skipped",
+  "clearvoice_status": "ok: clearvoice FRCRN_SE_16K (native 16 kHz, test-clean n=4 pairs)",
   "demo_utt_ids": [
     "1089-134686-0013",
     "1089-134686-0033"
