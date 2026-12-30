@@ -1,0 +1,28 @@
+# Core evaluation & reporting environment (Python 3.12)
+# GPU inference runs on Kaggle with pinned versions logged in results/env_versions.json
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+seaborn
+soundfile
+librosa
+pesq
+pystoi
+jiwer
+pyyaml
+tqdm
+requests
+huggingface_hub
+python-pptx
+reportlab
+pytest
+# Heavy ML packages (installed on Kaggle GPU container):
+# torch
+# torchaudio
+# audioseal
+# encodec
+# faster-whisper
+# clearvoice
+# WavTokenizer (cloned from https://github.com/jishengpeng/WavTokenizer)

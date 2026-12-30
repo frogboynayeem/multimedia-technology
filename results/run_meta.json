@@ -1,0 +1,47 @@
+{
+  "gpu": "CPU (4 vCPUs, local devbox)",
+  "total_runtime_s": 225.7,
+  "n_dev": 0,
+  "n_test": 50,
+  "conditions": [
+    "ref_wav",
+    "opus_6k",
+    "opus_12k",
+    "opus_24k",
+    "mp3_12k",
+    "mp3_24k",
+    "mp3_48k",
+    "aac_16k",
+    "aac_32k",
+    "encodec_1.5k",
+    "encodec_3.0k",
+    "encodec_6.0k",
+    "wavtok_0.9k"
+  ],
+  "payload_bits": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0
+  ],
+  "wavtokenizer_status": "ok: novateur/WavTokenizer-medium-speech-75token (75 tok/s, ~0.9 kbps)",
+  "clearvoice_status": "skipped",
+  "demo_utt_ids": [
+    "1089-134686-0013",
+    "1089-134686-0033"
+  ],
+  "asr_model": "faster-whisper base.en (int8 CPU, n=15 clips/cond)",
+  "whisper_runtime_s": 270.6
+}

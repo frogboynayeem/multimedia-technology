@@ -1,0 +1,14 @@
+{
+  "python": "3.12.16",
+  "torch": "2.16.0+cpu",
+  "torchaudio": "2.11.1+cpu",
+  "gpu": "CPU (4 vCPUs, local devbox)",
+  "audioseal": "0.2.2",
+  "encodec": "0.1.1",
+  "faster-whisper": "1.2.1",
+  "pesq": "0.0.4",
+  "pystoi": "0.4.1",
+  "jiwer": "4.0.0",
+  "clearvoice": "0.1.2",
+  "huggingface_hub": "2.8.0"
+}

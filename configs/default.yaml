@@ -1,0 +1,140 @@
+project:
+  title: "Neural Codec Laundering: Can Ultra-Low-Bitrate AI Speech Codecs Erase Provenance Watermarks While Preserving Speech?"
+  short_title: "Neural Codec Laundering"
+  author: "Moshfiqur Rahman Nayeem"
+  student_id: "2023030060"
+  presentation_date: "2026-12-30"
+  course: "Multimedia Technology"
+  track: "Applications / Measurement Study (zero model training)"
+  repo: "https://github.com/frogboynayeem/multimedia-technology"
+
+seeds:
+  data_selection: 42
+  watermark_payload: 20261230
+  bootstrap: 1337
+  bootstrap_iters: 2000
+
+data:
+  source: "LibriSpeech ASR corpus (Panayotov et al., 2015), OpenSLR SLR12, CC BY 4.0"
+  sample_rate: 16000
+  dev_split: "dev-clean"
+  test_split: "test-clean"
+  n_dev: 50
+  n_pilot: 10
+  n_test: 200
+  min_duration_s: 2.0
+  max_duration_s: 12.0
+
+watermark:
+  model: "Meta AudioSeal (facebookresearch/audioseal, generator+detector 16 kHz)"
+  payload_bits: 16
+  # Fixed 16-bit payload seeded with seeds.watermark_payload (generated deterministically)
+  calibration_fpr: 0.01
+
+asr:
+  model: "deepdml/faster-whisper-large-v3-turbo-ct2"
+  language: "en"
+  beam_size: 1
+  temperature: 0.0
+  compute_type: "float16"
+
+conditions:
+  - id: "ref_wav"
+    label: "Original (WAV)"
+    family: "reference"
+    nominal_kbps: 256.0
+    params: {}
+
+  # Traditional codecs (ffmpeg)
+  - id: "opus_6k"
+    label: "Opus 6 kbps"
+    family: "traditional"
+    codec: "opus"
+    nominal_kbps: 6.0
+    params: {bitrate: "6k", application: "voip"}
+  - id: "opus_12k"
+    label: "Opus 12 kbps"
+    family: "traditional"
+    codec: "opus"
+    nominal_kbps: 12.0
+    params: {bitrate: "12k", application: "voip"}
+  - id: "opus_24k"
+    label: "Opus 24 kbps"
+    family: "traditional"
+    codec: "opus"
+    nominal_kbps: 24.0
+    params: {bitrate: "24k", application: "voip"}
+
+  - id: "mp3_12k"
+    label: "MP3 12 kbps"
+    family: "traditional"
+    codec: "mp3"
+    nominal_kbps: 12.0
+    params: {bitrate: "12k", sample_rate: 8000}
+  - id: "mp3_24k"
+    label: "MP3 24 kbps"
+    family: "traditional"
+    codec: "mp3"
+    nominal_kbps: 24.0
+    params: {bitrate: "24k", sample_rate: 16000}
+  - id: "mp3_48k"
+    label: "MP3 48 kbps"
+    family: "traditional"
+    codec: "mp3"
+    nominal_kbps: 48.0
+    params: {bitrate: "48k", sample_rate: 16000}
+
+  - id: "aac_16k"
+    label: "AAC 16 kbps"
+    family: "traditional"
+    codec: "aac"
+    nominal_kbps: 16.0
+    params: {bitrate: "16k", sample_rate: 16000}
+  - id: "aac_32k"
+    label: "AAC 32 kbps"
+    family: "traditional"
+    codec: "aac"
+    nominal_kbps: 32.0
+    params: {bitrate: "32k", sample_rate: 16000}
+
+  # Neural audio codecs
+  - id: "encodec_1.5k"
+    label: "EnCodec 1.5 kbps"
+    family: "neural"
+    codec: "encodec"
+    nominal_kbps: 1.5
+    params: {model_id: "facebook/encodec_24khz", target_bandwidth: 1.5}
+  - id: "encodec_3.0k"
+    label: "EnCodec 3.0 kbps"
+    family: "neural"
+    codec: "encodec"
+    nominal_kbps: 3.0
+    params: {model_id: "facebook/encodec_24khz", target_bandwidth: 3.0}
+  - id: "encodec_6.0k"
+    label: "EnCodec 6.0 kbps"
+    family: "neural"
+    codec: "encodec"
+    nominal_kbps: 6.0
+    params: {model_id: "facebook/encodec_24khz", target_bandwidth: 6.0}
+
+  - id: "wavtok_0.9k"
+    label: "WavTokenizer 0.9 kbps"
+    family: "neural"
+    codec: "wavtokenizer"
+    nominal_kbps: 0.9
+    params:
+      hf_repo: "novateur/WavTokenizer-medium-speech-75token"
+      tokens_per_sec: 75
+
+  # AI speech enhancer ("accidental scrubber")
+  - id: "clearvoice_frcrn"
+    label: "ClearerVoice FRCRN"
+    family: "enhancer"
+    codec: "clearvoice"
+    nominal_kbps: 256.0
+    params: {task: "speech_enhancement", model_name: "FRCRN_SE_16K"}
+
+demos:
+  # Selected deterministically for slides & report A/B comparison
+  conditions: ["ref_wav", "opus_12k", "wavtok_0.9k", "encodec_1.5k", "clearvoice_frcrn"]
+  n_clips: 2

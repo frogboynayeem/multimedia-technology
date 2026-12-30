@@ -1,0 +1,32 @@
+# Audio datasets and temporary WAVs
+data/
+data_cache/
+*.tar.gz
+*.flac
+*.ogg
+*.mp3
+*.m4a
+*.aac
+tmp/
+work/
+kaggle_bundle/
+kaggle_out/
+checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+
+# Secrets / credentials
+.env
+*.json.secret
+kaggle.json
+access_token
+*token*
+
+# Large generated binaries
+deliverables/*.zip
+demos/*.wav
