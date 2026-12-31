@@ -1,0 +1,59 @@
+{
+  "audioseal": {
+    "target_fpr": 0.01,
+    "thr_pooled": 0.364561,
+    "thr_clean_only": 0.030131,
+    "thr_per_condition": {
+      "aac_16k": 0.014775,
+      "aac_32k": 0.022377,
+      "encodec_1.5k": 0.580068,
+      "encodec_12.0k": 0.400447,
+      "encodec_3.0k": 0.557311,
+      "encodec_6.0k": 0.47587,
+      "mimi_1.1k": 0.241203,
+      "mp3_12k": 0.018727,
+      "mp3_24k": 0.017044,
+      "mp3_48k": 0.016667,
+      "opus_12k": 0.01786,
+      "opus_24k": 0.013116,
+      "opus_6k": 0.016254,
+      "ref_wav": 0.030131,
+      "snac_0.98k": 0.020591,
+      "wavtok_0.9k": 0.011066
+    },
+    "n_dev_neg_pooled": 8000,
+    "n_dev_neg_clean": 500
+  },
+  "perth": {
+    "target_fpr": 0.01,
+    "thr_pooled": 1.0,
+    "thr_clean_only": 0.0,
+    "thr_per_condition": {
+      "encodec_1.5k": 0.0,
+      "encodec_6.0k": 0.0,
+      "mimi_1.1k": 0.0,
+      "mp3_12k": 1.0,
+      "opus_12k": 0.0,
+      "opus_24k": 0.0,
+      "opus_6k": 0.0,
+      "ref_wav": 0.0,
+      "snac_0.98k": 0.0,
+      "wavtok_0.9k": 0.0
+    },
+    "n_dev_neg_pooled": 1000,
+    "n_dev_neg_clean": 100
+  },
+  "wavmark": {
+    "target_fpr": 0.01,
+    "thr_pooled": 0.0,
+    "thr_clean_only": 0.0,
+    "thr_per_condition": {
+      "opus_12k": 0.0,
+      "opus_24k": 0.0,
+      "opus_6k": 0.0,
+      "ref_wav": 0.0
+    },
+    "n_dev_neg_pooled": 400,
+    "n_dev_neg_clean": 100
+  }
+}

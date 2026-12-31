@@ -1,0 +1,21 @@
+{
+  "watermarks": {
+    "audioseal": "ok",
+    "wavmark": "ok (pos=1.000, neg=0.000, ber=0.000)",
+    "silentcipher": "fail: AssertionError: ",
+    "perth": "ok (pos=1.000, neg=0.000)"
+  },
+  "codecs": {
+    "ffmpeg_traditional": "ok (8 conditions)",
+    "encodec": "ok (1.5, 3.0, 6.0, 12.0 kbps)",
+    "wavtokenizer": "ok (~0.9 kbps)",
+    "dac": "fail: No module named 'ffmpy'",
+    "snac": "ok (24 kHz, ~0.98 kbps)",
+    "mimi": "ok (24 kHz, 1.1 kbps)"
+  },
+  "metrics": {
+    "pesq_stoi": "ok",
+    "wavlm_sv": "ok (microsoft/wavlm-base-plus-sv)",
+    "whisper_large_v3_turbo": "ok (sample='if i applaud the freedom which its inhab')"
+  }
+}

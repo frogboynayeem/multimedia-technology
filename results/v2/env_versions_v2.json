@@ -1,0 +1,31 @@
+{
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "torchaudio": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "install_status": {
+    "snac": "ok",
+    "wavmark": "ok",
+    "silentcipher": "ok",
+    "resemble-perth": "ok",
+    "descript-audio-codec": "ok",
+    "descript-audiotools": "ok",
+    "resampy": "ok",
+    "julius": "ok",
+    "argbind": "ok",
+    "flatten-dict": "ok",
+    "wavtokenizer_repo": "ok"
+  },
+  "audioseal": "0.2.2",
+  "wavmark": "0.0.3",
+  "silentcipher": "1.0.5",
+  "resemble-perth": "1.0.1",
+  "encodec": "0.1.1",
+  "snac": "1.2.1",
+  "descript-audio-codec": "1.0.0",
+  "transformers": "5.20.2",
+  "faster-whisper": "1.2.1",
+  "pesq": "0.0.4",
+  "pystoi": "0.4.1",
+  "jiwer": "4.0.0"
+}

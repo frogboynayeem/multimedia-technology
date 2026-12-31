@@ -1,62 +1,95 @@
-# Defense Q&A — Neural Codec Laundering
+# DEFENSE.md — Viva Preparation & One-Page Study Sheet
 
-**Author:** Moshfiqur Rahman Nayeem (`2023030060`)  
-**Course:** Multimedia Technology (December 30, 2026)  
-**Grounded strictly in:** `results/summary_table.csv`, `results/threshold_calibration.json`, `results/paired_diffs.csv`, `results/scores_dev.csv`, `results/scores_test.csv`, `LOG.md`, and `src/`.
+**Project:** Neural Codec Laundering: Can Ultra-Low-Bitrate AI Speech Codecs Erase Provenance Watermarks While Preserving Speech?
+**Author:** Moshfiqur Rahman Nayeem (`2023030060`) · Applications Track · December 30, 2026
+
+> Every number below comes strictly from saved outputs in `results/v2/` (`summary_v2.csv`, `paired_diffs_v2.csv`, `calibration_v2.json`, `local_ablations.csv`, `run_meta_v2.json`).
 
 ---
 
-### Q1. Why do you need unwatermarked negative controls under every codec condition instead of just reporting raw AudioSeal detection probability?
-Because neural codecs can trigger **severe false-positive drift** on completely unwatermarked speech. In `results/scores_dev.csv` (n=650 negative controls), traditional codecs and WavTokenizer kept mean clean probability between `0.0002` and `0.0008` (max `0.0187`), whereas **EnCodec** pushed unwatermarked mean probability to `0.1471` (1.5 kbps, max `0.6064`), `0.1238` (3.0 kbps), and `0.1023` (6.0 kbps). Without negative controls, a naive researcher would mistake EnCodec's SEANet-style reconstruction artifacts for watermark survival. See `src/analysis.py` (`calibrate_threshold`) and `results/summary_table.csv`.
+## One-Page Study Sheet
 
-### Q2. Why is your frozen 1% FPR threshold `τ = 0.3169` so much higher than `0.0070`?
-`τ = 0.316865` is the 99th percentile (`method='higher'`) of the **pooled** `dev-clean` unwatermarked negative controls across all 13 evaluated conditions (saved in `results/threshold_calibration.json`). The `ref_wav`-only 99th percentile is only `0.0070`, so EnCodec's negative-control tail elevates the pooled threshold by ~**45×** in order to guarantee ≤1% FPR across realistic unknown channels. We froze `τ` strictly on `dev-clean` and never retuned it on `test-clean`.
+### What we built
+- **Goal:** Measure whether modern ultra-low-bitrate neural speech codecs accidentally erase proactive AI speech watermarks while keeping speech clean, intelligible, and recognizable.
+- **Scale:** 36,800 merged evaluation rows on **LibriSpeech** (`dev-clean`: 500 utterances, 40 speakers, seed 42; `test-clean`: 500 utterances, 40 **disjoint** speakers, seed 44). Zero model training (Applications Track).
+- **Watermarks tested:**
+  1. **AudioSeal** (Meta, ICML 2024): **16/16 conditions** × 500 `dev-clean` + 500 `test-clean` pairs (`32,000` rows).
+  2. **PerthNet** (Resemble AI, 2026): **10/10 conditions** × 100 `dev-clean` + 100 `test-clean` pairs (`4,000` rows).
+  3. **WavMark** (2023): **4/10 `dev-clean` conditions** completed before 60-min Kaggle cap (`800` rows; reported as supplementary check only).
+  - *Dropped cleanly in smoke test:* `SilentCipher` (`AssertionError`), `DAC` (`No module named 'ffmpy'`), `ViSQOL` (no Bazel build).
+- **Codecs tested (16 total for AudioSeal):**
+  - Reference: `ref_wav` (256 kbps, 16 kHz).
+  - Traditional (`ffmpeg`, `ffprobe`-verified): Opus (`6.33`, `12.26`, `23.86` kbps), MP3 (`8.00` actual @ 8 kHz for nominal `12k`, `24.00`, `48.00` kbps), AAC (`16.53`, `32.61` kbps).
+  - Neural: EnCodec (`1.5`, `3.0`, `6.0`, `12.0` kbps), WavTokenizer (`0.90` kbps), SNAC (`0.98` kbps), Kyutai Mimi (`1.10` kbps).
+- **Downstream & Quality Metrics:** `Whisper large-v3-turbo` FP16 (beam 3, temp 0, `condition_on_previous_text=False`, `0` repetition loops flagged), `WavLM-SV` (`microsoft/wavlm-base-plus-sv`), WB-PESQ, STOI.
+- **Frozen AudioSeal Thresholds (from `dev-clean` only, target FPR = 1%):**
+  - Pooled `τ_audioseal = 0.3646` (from `8,000` negative controls).
+  - Clean-only `τ = 0.0301` (from `500` uncompressed controls).
+  - Per-condition range: `0.0111` (`wavtok_0.9k`) to `0.5801` (`encodec_1.5k`).
 
-### Q3. Did EnCodec actually preserve AudioSeal, or did it launder it?
-It **laundered** the watermark at 1.5–3.0 kbps while fooling raw probability detectors. In `results/summary_table.csv`, `encodec_1.5k` shows `AUROC = 0.7184` and `TPR @ 1% FPR = 0.48`, yet its **unwatermarked FPR jumps to `0.16` (16× the target 1%!)** and its **16-bit payload BER is `0.5425`** — literally indistinguishable from random coin-flipping (0.50). Similarly, `encodec_3.0k` has `BER = 0.5038` and `ctrl_fpr = 0.12`. Only at 6.0 kbps does BER begin to drop below chance (`0.3513`).
+### Headline Numbers (`test-clean`, pooled `τ_audioseal = 0.3646`)
+| Condition | Actual kbps | AudioSeal AUROC | AudioSeal TPR (FPR) | BER | PESQ | STOI | WER | SpkSim | Perth TPR (FPR) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ref_wav` | 256.0 | 1.0000 | 1.000 (0.000) | 0.000 | 4.43 | 0.998 | 2.5% | 0.999 | 1.000 (0.000) |
+| `opus_24k` | 23.9 | 1.0000 | 1.000 (0.000) | 0.000 | 4.35 | 0.991 | 2.7% | 0.997 | 1.000 (0.000) |
+| `opus_12k` | 12.3 | 1.0000 | 0.992 (0.000) | 0.003 | 3.85 | 0.969 | 2.7% | 0.991 | 0.980 (0.000) |
+| `opus_6k` | 6.3 | 0.6364 | 0.006 (0.000) | 0.228 | 2.21 | 0.905 | 3.2% | 0.950 | 0.000 (0.000) |
+| `mp3_12k` (8k*) | 8.0 | 0.9986 | 0.560 (0.000) | 0.035 | 1.51 | 0.875 | 4.4% | 0.937 | 1.000 (0.140) |
+| `aac_16k` | 16.5 | 1.0000 | 1.000 (0.000) | 0.000 | 2.26 | 0.961 | 3.0% | 0.972 | — |
+| `encodec_12.0k` | 12.0 | 0.9984 | 0.990 (0.024) | 0.118 | 3.39 | 0.962 | 2.7% | 0.987 | — |
+| `encodec_6.0k` | 6.0 | 0.9182 | 0.666 (0.050) | 0.363 | 2.79 | 0.938 | 2.8% | 0.979 | 0.010 (0.000) |
+| `encodec_1.5k` | 1.5 | 0.7067 | 0.298 (0.076) | 0.543 | 1.58 | 0.846 | 5.5% | 0.933 | 0.000 (0.000) |
+| `mimi_1.1k` | 1.1 | 0.4478 | 0.000 (0.002) | 0.334 | 2.25 | 0.905 | 3.6% | 0.966 | 0.000 (0.000) |
+| `snac_0.98k` | 0.98 | 0.4781 | 0.000 (0.000) | 0.302 | 2.08 | 0.892 | 4.4% | 0.954 | 0.000 (0.000) |
+| `wavtok_0.9k` | 0.90 | 0.5124 | 0.000 (0.000) | 0.304 | 2.15 | 0.895 | 6.5% | 0.954 | 0.000 (0.000) |
 
-### Q4. Why is `WavTokenizer 0.9 kbps` the sharpest "laundering" case in your data?
-`wavtok_0.9k` (75 tokens/s, single codebook, `novateur/WavTokenizer-medium-speech-75token`) reduces AudioSeal `TPR @ 1% FPR` from `1.00` to **`0.00`**, `AUROC` to **`0.5380`** (near random), and `ctrl_fpr` to `0.00` — completely erasing detection — **while keeping Whisper WER at `4.3%`** (vs. `2.4%` for Original WAV) and `STOI = 0.892` (`PESQ = 2.11`). That is higher perceptual quality and intelligibility than `MP3 8.0 kbps` (`PESQ = 1.50`, `STOI = 0.873`, `WER = 9.8%`) at roughly **one-ninth the bitrate**.
+### Core Causal Ablation (`local_ablations.csv`, AudioSeal, `n=50` pairs)
+- Resampling (`16→24→16k`, `16→8→16k`) & low-pass (`7 / 6 / 4 kHz`): **mean prob = 1.000, BER = 0.000**.
+- **Griffin-Lim phase reconstruction (32 iters, exact original magnitude):** **mean prob = 0.053, BER = 0.320, PESQ = 3.63, STOI = 0.933**.
+- Random STFT phase: **mean prob = 0.001, BER = 0.271, PESQ = 1.47**.
+- 1/f pink noise: `10 dB` → prob `0.263`, BER `0.079`; `0 dB` → prob `0.058`, BER `0.212`.
 
-### Q5. How does `Opus 6 kbps` compare to `WavTokenizer 0.9 kbps`?
-Both collapse `TPR @ 1% FPR` to `0.00` at `τ = 0.3169`, but they behave differently under the hood (`results/summary_table.csv`):
-- `opus_6k` (actual `6.33 kbps`) retains partial payload structure (`BER = 0.2387`, `AUROC = 0.6122`), with `PESQ = 2.17`, `STOI = 0.903`, `WER = 6.7%`.
-- `wavtok_0.9k` (`0.90 kbps` — **7× lower bitrate**) pushes `AUROC` further down to `0.5380`, worsens `BER` to `0.3088`, and still achieves **lower Whisper WER (`4.3%`)**.
+---
 
-### Q6. Why did you label `mp3_12k` as `8.00 kbps` in your table and plots?
-Per Section 4 of our protocol, we verified every traditional codec file with `ffprobe` (`src/codecs.py`, `src/utils.py:ffprobe_info`). Because MPEG-2.5 Layer III at `8000 Hz` does not have a valid 12 kbps frame slot in LAME (`libmp3lame`), ffmpeg snapped it to **`8.00 kbps`**. Rather than mislabeling the condition as 12 kbps, we plot and tabulate every traditional codec at its **actual `ffprobe`-delivered bitrate** (`LOG.md`).
+## 20 Likely Examiner Questions (Simple English Answers)
 
-### Q7. How do you know `dev-clean` and `test-clean` have zero leakage?
-`src/data_prep.py` performs speaker-balanced round-robin selection (`seed=42`) independently on LibriSpeech `dev-clean` (40 speakers) and `test-clean` (40 different speakers) and explicitly asserts both utterance-ID and speaker-ID disjointness. `tests/test_pipeline.py::test_no_dev_test_overlap` re-verifies this on every `pytest` run (`6 passed`).
-
-### Q8. How did you handle codec priming delays before computing PESQ and STOI?
-`src/utils.py:align_signals` computes FFT cross-correlation between each degraded waveform and the clean original (`±1,600` samples max lag) to align start samples before calling `pesq` (wideband 16 kHz) and `pystoi`. This is unit-tested on both positive (`+312` samples) and negative (`-128` samples) synthetic shifts in `tests/test_pipeline.py` (correlation `> 0.9999`).
-
-### Q9. Why does `opus_24k` show `WER = 14.2%` when `opus_12k` is `2.4%` and `ref_wav` is `2.4%`?
-We inspected raw transcripts rather than hiding the anomaly. Even after adding `beam_size=3`, `condition_on_previous_text=False`, and `compression_ratio_threshold=2.2` in `src/local_whisper.py` (which fixed a severe 135-word loop on clip `1320-122612-0013` in `ref_wav`/`opus_12k`/`mp3_24k`), one repetition remained on `opus_24k` inside our `n=15` CPU Whisper subset. We report the exact measured number honestly and note it as a small-`n` ASR decoding artifact (`LOG.md`).
-
-### Q10. Why didn't ClearerVoice-Studio (`FRCRN_SE_16K`) erase AudioSeal?
-On **clean studio LibriSpeech** (`n=4` pairs, `src/local_clearvoice.py`), `FRCRN_SE_16K` preserved AudioSeal almost completely (`AUROC = 1.000`, `TPR = 1.00`, `BER = 0.000`, `PESQ = 4.37`, `STOI = 0.990`). Because the input speech has virtually no background noise, the denoiser applies minimal spectral suppression and leaves the embedded watermark intact. On noisy real-world speech (or cascaded with codecs), an enhancer might behave much more aggressively.
-
-### Q11. Why did you compute 95% **speaker-level** cluster bootstrap CIs instead of utterance-level CIs?
-Utterances from the same speaker share vocal tract acoustics and recording conditions, so treating them as independent underestimates variance. `src/analysis.py:speaker_bootstrap_ci` resamples **speakers** with replacement (`2,000` iterations, `seed=1337`).
-
-### Q12. Why did you run local CPU evaluation instead of Kaggle GPU?
-We built and pushed a full Kaggle GPU pipeline (`src/kaggle_job.py`, `src/kaggle_runner.py`, private dataset `mushfiqurrahmannomi/ncl-librispeech-bundle-v1`). After fixing two container issues (`clearvoice` downgrading `numpy` on Python 3.13, and `libcublas.so.12` missing for CTranslate2 in Kaggle's CUDA 13 image), v5 remained stuck in Kaggle's T4 queue past our presentation deadline. Rather than inventing or waiting indefinitely, we executed all 14 real conditions locally with zero fallbacks (`AudioSeal`, `EnCodec`, `WavTokenizer`, `ClearerVoice FRCRN_SE_16K`, `ffmpeg`, `faster-whisper`) and explicitly documented exact sample sizes (`n=50` dev/test pairs, `ClearerVoice n=4`, `Whisper base.en n=15`).
-
-### Q13. How does your work relate to `RAW-Bench` (Interspeech 2025) and `Latent-Mark` (Interspeech 2026)?
-- `RAW-Bench` (Özer et al., Interspeech 2025) benchmarked audio watermarks broadly and identified neural codecs as a top threat.
-- `Latent-Mark` (Chen et al., Interspeech 2026) trains a new codec-latent watermarking architecture to survive neural compression.
-- Our Applications Track project is a **zero-training measurement study** focused specifically on Meta's widely deployed **AudioSeal** 16 kHz across the full **Rate–Utility–Provenance triangle** — and uniquely quantifies EnCodec's **negative-control false-positive drift** alongside `WavTokenizer 0.9 kbps`.
-
-### Q14. What are the three biggest limitations of your study?
-1. **Single domain:** English read speech (LibriSpeech clean); noisy, accented, conversational, and multilingual speech are untested.
-2. **Single watermark & ASR:** Only Meta AudioSeal 16 kHz and `faster-whisper base.en` (`n=15` CPU subset; `large-v3-turbo FP16` script ready in `src/kaggle_job.py`).
-3. **Sample size & simulated channels:** `n=50` speaker-disjoint `test-clean` pairs (`ClearerVoice n=4` due to ~44s/clip CPU runtime), and simulated codec passes rather than live WhatsApp/WeChat transmission.
-
-### Q15. How do I reproduce your exact tables, figures, slides, and PDF report from scratch?
-See `README.md` and `Makefile`:
-1. `make data` — regenerates speaker-balanced disjoint manifests from LibriSpeech (`dev-clean` & `test-clean`).
-2. `python3 -m src.local_eval --split dev` & `--split test --test-manifest test_clean_50.csv --skip-clearvoice` — runs AudioSeal + codecs + EnCodec + WavTokenizer + PESQ + STOI.
-3. `python3 -m src.local_clearvoice --n-pairs 4` & `python3 -m src.local_whisper --model base.en --n-clips 15` — adds ClearerVoice and Whisper WER.
-4. `make run_eval && make figures && make slides && make report && make zip && make test` — regenerates every saved table, figure, PPTX, PDF, code ZIP, and verifies all 6 pytest checks.
+1. **What is the main question of your project?**
+   We ask whether normal ultra-low-bitrate AI speech codecs (like WavTokenizer, SNAC, Mimi, EnCodec) accidentally erase AI voice watermarks while keeping the speech clear and usable.
+2. **Why is this called "laundering" instead of an attack?**
+   Because nobody writes a hostile attack algorithm. Simply saving or sending audio through a standard modern codec erases the watermark as a side effect.
+3. **Why did you not train a new model?**
+   This project is under the **Applications Track** (measurement study). Evaluating deployed pretrained models directly answers a real-world provenance safety question with zero risk of overfitting our own detector.
+4. **What is your single biggest empirical finding?**
+   `WavTokenizer` (0.9 kbps), `SNAC` (0.98 kbps), and `Mimi` (1.1 kbps) drop both AudioSeal and Perth detection to **0.000 TPR** (chance AUROC ~0.45–0.51), while speech remains intelligible (STOI 0.89–0.91), speaker-preserving (WavLM-SV 0.95–0.97), and easy for Whisper to transcribe (WER 3.6–6.5%).
+5. **Do traditional codecs also erase watermarks?**
+   At normal speech bitrates (`opus_12k`, `opus_24k`, `aac_16k`, `aac_32k`, `mp3_24k`, `mp3_48k`), AudioSeal achieves **0.992–1.000 TPR**. Only very aggressive `opus_6k` (6.33 kbps) erases AudioSeal (`0.006 TPR`) and Perth (`0.000 TPR`).
+6. **Wait—why did `mp3_12k` drop to 0.560 TPR under the pooled threshold?**
+   Great catch! Two reasons: first, LAME actually encoded it at **8.00 kbps @ 8 kHz** (not 12 kbps, verified by `ffprobe`). Second, its AUROC is still **0.9986**! The only reason pooled TPR fell to 0.560 is that EnCodec dragged the pooled threshold up to `0.3646`. Under per-condition calibration, `mp3_12k` recovers **0.994 TPR (FPR 0.014)**.
+7. **Why are unwatermarked negative controls so important?**
+   Because raw detection probability can fool you! On **AudioSeal**, passing *clean unwatermarked speech* through `encodec_1.5k` raises its false-positive rate to **0.896 (89.6%)** under a clean-only threshold (`τ = 0.0301`). Without negative controls, you would falsely claim EnCodec preserved the watermark!
+8. **Did EnCodec cause the same false-positive drift on Perth?**
+   No! On **Perth**, EnCodec had **0.000** false positives, whereas **`mp3_12k` (8 kHz)** jumped to **0.140 FPR** on clean speech. That proves negative-control drift is **detector × codec specific**.
+9. **How did you prevent data leakage between calibration and testing?**
+   We calibrated all thresholds strictly on LibriSpeech `dev-clean` (40 speakers, 500 utterances, seed 42) and tested on `test-clean` (40 completely **disjoint** speakers, 500 utterances, seed 44). A `pytest` unit test enforces zero speaker and utterance overlap.
+10. **What are the three threshold policies you compared?**
+    (1) **Pooled:** 99th percentile across all `dev-clean` negative controls. (2) **Clean-only:** 99th percentile across uncompressed `ref_wav` controls only. (3) **Per-condition:** oracle 99th percentile per codec. Reporting all three shows how calibration choices change conclusions.
+11. **Why do you use speaker-level bootstrap CIs and Benjamini–Hochberg FDR?**
+    Multiple clips from the same speaker are correlated, so utterance-level CIs would be too narrow. Resampling by **speaker** accounts for that correlation, and **BH-FDR** controls false discoveries across all 22 paired comparisons against `opus_12k` (`q_fdr = 0.0016` for neural codecs vs `opus_12k`).
+12. **What *caused* AudioSeal to fail—resampling, bandwidth loss, or phase loss?**
+    Our isolated ablations (`local_ablations.csv`, `n=50` pairs) prove it is **phase regeneration**, not resampling or bandwidth. Resampling (`16→8→16k`) and 4 kHz low-pass filtering keep AudioSeal at **1.000 / BER 0.000**, whereas Griffin-Lim phase reconstruction (keeping the *exact* original magnitude!) drops detection to **0.053 (BER 0.320)** at high quality (**PESQ 3.63, STOI 0.933**).
+13. **What about `WavMark`? Why is it only in `dev-clean`?**
+    `WavMark`'s sliding-window decoder took ~38 minutes for 5 conditions on a T4 GPU, hitting Kaggle's 60-minute cap after 4 `dev-clean` conditions (`ref_wav` `1.000`, `opus_24k` `1.000`, `opus_12k` `0.248`, `opus_6k` `0.000`; `neg=0.000`). Even there, `WavMark` was *more* fragile than AudioSeal and Perth on `opus_12k`. We report it honestly as supplementary rather than inventing missing rows.
+14. **Why were `SilentCipher`, `DAC`, and `ViSQOL` not in the final tables?**
+    `SilentCipher` hit an `AssertionError` and `DAC` failed on missing `ffmpy` during the Kaggle smoke test; `ViSQOL` requires a Bazel C++ build not available in the environment. Following our pre-registered rules, we dropped them cleanly and documented why in `run_meta_v2.json` and `DECISIONS.md`.
+15. **Did Whisper suffer from repetition loops like in v1?**
+    No. In v1, greedy `base.en` looped on one clip (`1320-122612-0013`). In v2, we upgraded to **`Whisper large-v3-turbo` FP16** with `beam_size=3`, `condition_on_previous_text=False`, and `compression_ratio_threshold=2.2`, plus a pre-registered `flag_asr_loop` rule: **0 loops** were flagged across all 8,000 watermarked `test-clean` clips.
+16. **How did you ensure codecs were actually time-aligned before computing PESQ/STOI?**
+    Codecs introduce priming delay (e.g., Opus lookahead, MP3 frame padding). Before scoring, we estimate lag via FFT cross-correlation over up to ±1,600 samples (±100 ms) and trim signals to match. A unit test verifies exact lag recovery.
+17. **What are your main limitations?**
+    Clean English read speech only (LibriSpeech); Mandarin (`AISHELL-1`, 14.9 GB) and `MUSAN` (10.5 GB) were deferred due to disk/session budgets (1/f pink noise at 10/0 dB was run instead). We tested post-hoc waveform watermarks, not 2026 codec-latent watermarks like `Latent-Mark` or `NeuMark`. We used simulated codecs rather than live WhatsApp/WeChat recordings.
+18. **How could future systems resist neural codec laundering?**
+    Recent 2026 research (`Latent-Mark`, Interspeech 2026; `NeuMark-Native`, 2026) proposes embedding provenance signals directly inside the codec's latent/quantized token space rather than fragile waveform phase.
+19. **How do we know your numbers match your report and slides?**
+    Every table, chart, PDF page, and slide pulls directly from `results/v2/` via Python scripts—zero hand-typed numbers. `python3 -m src.check_claims` automatically verifies ranges, negative controls, stale phrases, and frozen thresholds, and `pytest` checks data disjointness, lag alignment, loop detection, and BH-FDR.
+20. **What role did AI tools play in this project?**
+    An AI coding assistant helped write pipeline scripts, plotting/report generation code, and layout checks. All experiments were executed on real data with real pretrained weights; every number and citation comes strictly from verified outputs in `results/v2/` and primary sources in `RESEARCH.md`.

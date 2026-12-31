@@ -1,0 +1,25 @@
+{
+  "project": "Neural Codec Laundering v2",
+  "author": "Moshfiqur Rahman Nayeem",
+  "student_id": "2023030060",
+  "presentation_date": "2026-12-30",
+  "asr_model": "deepdml/faster-whisper-large-v3-turbo-ct2 (CTranslate2 FP16 CUDA, beam_size=3, temperature=0.0, condition_on_previous_text=False, compression_ratio_threshold=2.2)",
+  "speaker_sim_model": "microsoft/wavlm-base-plus-sv",
+  "audioseal_n_dev_pairs": 500,
+  "audioseal_n_test_pairs": 500,
+  "audioseal_n_conditions": 16,
+  "perth_n_dev_pairs": 100,
+  "perth_n_test_pairs": 100,
+  "perth_n_conditions": 10,
+  "wavmark_note": "4/10 dev-clean conditions completed before 60-min Kaggle cap (ref_wav pos=1.000, opus_24k pos=1.000, opus_12k pos=0.248, opus_6k pos=0.000; neg=0.000 for all four). Excluded from test-clean primary matrix.",
+  "ablation_n_test_pairs": 50,
+  "ablation_n_conditions": 10,
+  "total_merged_rows": 36800,
+  "dropped_candidates": {
+    "silentcipher": "AssertionError in Kaggle smoke test",
+    "dac": "ModuleNotFoundError: No module named 'ffmpy' in Kaggle smoke test",
+    "visqol": "Skipped (Bazel C++ build unavailable)",
+    "musan_aishell": "Deferred (10.5 GB / 14.9 GB disk & session budget); 1/f pink noise at 10/0 dB evaluated instead"
+  },
+  "kaggle_gpu_hours_used_total": 7.59
+}

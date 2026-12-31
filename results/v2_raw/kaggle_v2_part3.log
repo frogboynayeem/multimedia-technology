@@ -1,0 +1,24 @@
+[{"stream_name":"stdout","time":1.357471757,"data":"$ /usr/bin/python3 -m pip install -q encodec soundfile scipy transformers huggingface_hub einops omegaconf pyyaml\n"}
+,{"stream_name":"stdout","time":9.209772075,"data":"$ /usr/bin/python3 -m pip install -q --no-deps snac\n"}
+,{"stream_name":"stdout","time":10.101816749,"data":"$ /usr/bin/python3 -m pip install -q --no-deps wavmark\n"}
+,{"stream_name":"stdout","time":11.108666889,"data":"$ /usr/bin/python3 -m pip install -q --no-deps resemble-perth\n"}
+,{"stream_name":"stdout","time":13.178701516,"data":"$ /usr/bin/python3 -m pip install -q --no-deps resampy\n"}
+,{"stream_name":"stdout","time":14.457503534,"data":"$ git clone --depth 1 https://github.com/jishengpeng/WavTokenizer.git /tmp/WavTokenizer\n"}
+,{"stream_name":"stderr","time":14.482134712,"data":"Cloning into '/tmp/WavTokenizer'...\n"}
+,{"stream_name":"stderr","time":47.185358546,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":48.840343795,"data":"/usr/local/lib/python3.13/dist-packages/perth/perth_net/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":48.840374163,"data":"  from pkg_resources import resource_filename\n"}
+,{"stream_name":"stdout","time":53.333744097,"data":"loaded PerthNet (Implicit) at step 250,000\n"}
+,{"stream_name":"stderr","time":53.338387448,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/utils/weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.\n"}
+,{"stream_name":"stderr","time":53.338411911,"data":"  WeightNorm.apply(module, name, dim)\n"}
+,{"stream_name":"stdout","time":53.517644102,"data":"Downloading: \"https://dl.fbaipublicfiles.com/encodec/v0/encodec_24khz-d7cc33bc.th\" to /root/.cache/torch/hub/checkpoints/encodec_24khz-d7cc33bc.th\n"}
+,{"stream_name":"stderr","time":56.002424916,"data":"\r  0%|          | 0.00/88.9M [00:00\u003c?, ?B/s]\r  1%|          | 768k/88.9M [00:00\u003c00:12, 7.40MB/s]\r  9%|▉         | 8.00M/88.9M [00:00\u003c00:02, 36.8MB/s]\r 18%|█▊        | 16.0M/88.9M [00:00\u003c00:01, 41.0MB/s]\r 27%|██▋       | 24.0M/88.9M [00:00\u003c00:01, 44.2MB/s]\r 36%|███▌      | 32.0M/88.9M [00:00\u003c00:01, 47.9MB/s]\r 45%|████▌     | 40.0M/88.9M [00:00\u003c00:01, 48.2MB/s]\r 54%|█████▍    | 48.0M/88.9M [00:01\u003c00:00, 44.7MB/s]\r 63%|██████▎   | 56.0M/88.9M [00:01\u003c00:00, 47.3MB/s]\r 72%|███████▏  | 64.0M/88.9M [00:01\u003c00:00, 50.3MB/s]\r 81%|████████  | 72.0M/88.9M [00:01\u003c00:00, 45.7MB/s]\r 90%|█████████ | 80.0M/88.9M [00:01\u003c00:00, 47.9MB/s]\r 99%|█████████▉| 88.0M/88.9M [00:02\u003c00:00, 47.0MB/s]\r100%|██████████| 88.9M/88.9M [00:02\u003c00:00, 46.0MB/s]\n"}
+,{"stream_name":"stderr","time":76.36167103,"data":"\rLoading weights:   0%|          | 0/350 [00:00\u003c?, ?it/s]\rLoading weights:  70%|██████▉   | 244/350 [00:00\u003c00:00, 2439.48it/s]\rLoading weights: 100%|██████████| 350/350 [00:00\u003c00:00, 2694.20it/s]\n"}
+,{"stream_name":"stdout","time":145.083967371,"data":"skip section:4, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":146.545884483,"data":"skip section:0, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":147.569803721,"data":"skip section:4, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":147.914162487,"data":"skip section:8, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":148.580882303,"data":"skip section:6, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":148.839489007,"data":"skip section:9, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":2140.861976295,"data":"[wavmark|dev-clean] ref_wav        | 1979.7s | pos=1.000 neg=0.000\n"}
+]

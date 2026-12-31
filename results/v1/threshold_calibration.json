@@ -1,0 +1,11 @@
+{
+  "target_fpr": 0.01,
+  "frozen_threshold": 0.316865,
+  "calibration_method": "dev-clean pooled unwatermarked 99th percentile (method='higher')",
+  "n_dev_neg_pooled": 650,
+  "n_dev_neg_ref": 50,
+  "dev_neg_pooled_max": 0.606388,
+  "dev_neg_pooled_mean": 0.029095253846153853,
+  "dev_ref_only_threshold": 0.00702,
+  "empirical_dev_fpr_pooled": 0.010769230769230769
+}

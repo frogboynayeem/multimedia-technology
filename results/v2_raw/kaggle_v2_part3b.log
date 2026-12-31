@@ -1,0 +1,49 @@
+[{"stream_name":"stdout","time":2.318825302,"data":"$ /usr/bin/python3 -m pip install -q encodec soundfile scipy transformers huggingface_hub einops omegaconf pyyaml\n"}
+,{"stream_name":"stdout","time":12.40957577,"data":"$ /usr/bin/python3 -m pip install -q --no-deps snac\n"}
+,{"stream_name":"stdout","time":13.302396195,"data":"$ /usr/bin/python3 -m pip install -q --no-deps wavmark\n"}
+,{"stream_name":"stdout","time":14.185119263,"data":"$ /usr/bin/python3 -m pip install -q --no-deps resemble-perth\n"}
+,{"stream_name":"stdout","time":16.263684904,"data":"$ /usr/bin/python3 -m pip install -q --no-deps resampy\n"}
+,{"stream_name":"stdout","time":17.474433819,"data":"$ git clone --depth 1 https://github.com/jishengpeng/WavTokenizer.git /tmp/WavTokenizer\n"}
+,{"stream_name":"stderr","time":17.612461384,"data":"Cloning into '/tmp/WavTokenizer'...\n"}
+,{"stream_name":"stderr","time":68.31624079,"data":"/usr/local/lib/python3.13/dist-packages/perth/perth_net/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools\u003c81.\n"}
+,{"stream_name":"stderr","time":68.316276744,"data":"  from pkg_resources import resource_filename\n"}
+,{"stream_name":"stdout","time":75.594025478,"data":"loaded PerthNet (Implicit) at step 250,000\n"}
+,{"stream_name":"stdout","time":75.603113738,"data":"Loaded Perth OK\n"}
+,{"stream_name":"stderr","time":75.805039153,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":77.120210505,"data":"Loaded WavMark OK\n"}
+,{"stream_name":"stderr","time":77.122493484,"data":"/usr/local/lib/python3.13/dist-packages/torch/nn/utils/weight_norm.py:144: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.\n"}
+,{"stream_name":"stderr","time":77.1225142,"data":"  WeightNorm.apply(module, name, dim)\n"}
+,{"stream_name":"stdout","time":77.329140773,"data":"Downloading: \"https://dl.fbaipublicfiles.com/encodec/v0/encodec_24khz-d7cc33bc.th\" to /root/.cache/torch/hub/checkpoints/encodec_24khz-d7cc33bc.th\n"}
+,{"stream_name":"stderr","time":77.870610802,"data":"\r  0%|          | 0.00/88.9M [00:00\u003c?, ?B/s]\r 12%|█▏        | 10.9M/88.9M [00:00\u003c00:00, 114MB/s]\r 41%|████      | 36.6M/88.9M [00:00\u003c00:00, 205MB/s]\r 69%|██████▉   | 61.2M/88.9M [00:00\u003c00:00, 229MB/s]\r 98%|█████████▊| 86.8M/88.9M [00:00\u003c00:00, 244MB/s]\r100%|██████████| 88.9M/88.9M [00:00\u003c00:00, 227MB/s]\n"}
+,{"stream_name":"stderr","time":99.693634955,"data":"\rLoading weights:   0%|          | 0/350 [00:00\u003c?, ?it/s]\rLoading weights:  80%|████████  | 280/350 [00:00\u003c00:00, 2772.48it/s]\rLoading weights: 100%|██████████| 350/350 [00:00\u003c00:00, 2909.83it/s]\n"}
+,{"stream_name":"stdout","time":136.714371602,"data":"[perth|dev-clean] ref_wav        |  14.6s | pos=1.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":245.895242783,"data":"[perth|dev-clean] opus_6k        | 108.9s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":364.912805251,"data":"[perth|dev-clean] opus_12k       | 118.7s | pos=0.990 neg=0.000\n"}
+,{"stream_name":"stdout","time":485.539505933,"data":"[perth|dev-clean] opus_24k       | 120.4s | pos=1.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":572.739756649,"data":"[perth|dev-clean] mp3_12k        |  86.9s | pos=1.000 neg=0.160\n"}
+,{"stream_name":"stdout","time":608.91378004,"data":"[perth|dev-clean] encodec_1.5k   |  35.9s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":637.212748233,"data":"[perth|dev-clean] encodec_6.0k   |  28.0s | pos=0.020 neg=0.000\n"}
+,{"stream_name":"stdout","time":664.637736081,"data":"[perth|dev-clean] wavtok_0.9k    |  27.2s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":695.399124856,"data":"[perth|dev-clean] snac_0.98k     |  30.5s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":722.98939052,"data":"[perth|dev-clean] mimi_1.1k      |  27.3s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":753.103046492,"data":"[perth|test-clean] ref_wav        |  15.0s | pos=1.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":860.072905896,"data":"[perth|test-clean] opus_6k        | 106.7s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":977.979705969,"data":"[perth|test-clean] opus_12k       | 117.6s | pos=0.980 neg=0.000\n"}
+,{"stream_name":"stdout","time":1097.117401141,"data":"[perth|test-clean] opus_24k       | 118.9s | pos=1.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":1183.829420395,"data":"[perth|test-clean] mp3_12k        |  86.4s | pos=1.000 neg=0.140\n"}
+,{"stream_name":"stdout","time":1212.991582407,"data":"[perth|test-clean] encodec_1.5k   |  28.9s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":1241.197145532,"data":"[perth|test-clean] encodec_6.0k   |  27.9s | pos=0.010 neg=0.000\n"}
+,{"stream_name":"stdout","time":1268.111976453,"data":"[perth|test-clean] wavtok_0.9k    |  26.7s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":1297.112966577,"data":"[perth|test-clean] snac_0.98k     |  28.7s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":1324.254393211,"data":"[perth|test-clean] mimi_1.1k      |  26.9s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":1390.429581688,"data":"skip section:4, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":1391.759649127,"data":"skip section:0, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":1392.7310658,"data":"skip section:4, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":1393.081971946,"data":"skip section:8, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":1393.703210056,"data":"skip section:6, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":1393.967015486,"data":"skip section:9, snr too low:20.0\n"}
+,{"stream_name":"stdout","time":1783.32011093,"data":"[wavmark|dev-clean] ref_wav        | 378.1s | pos=1.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":2256.23135629,"data":"[wavmark|dev-clean] opus_6k        | 472.6s | pos=0.000 neg=0.000\n"}
+,{"stream_name":"stdout","time":2741.647162099,"data":"[wavmark|dev-clean] opus_12k       | 485.1s | pos=0.248 neg=0.000\n"}
+,{"stream_name":"stdout","time":3225.886933984,"data":"[wavmark|dev-clean] opus_24k       | 484.0s | pos=1.000 neg=0.000\n"}
+]

@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 INCLUDE_DIRS = ["configs", "src", "tests", "results", "figures"]
-INCLUDE_FILES = ["README.md", "STATUS.md", "LOG.md", "DEFENSE.md", "Makefile", "requirements.txt", ".gitignore"]
+INCLUDE_FILES = ["README.md", "STATUS.md", "LOG.md", "DEFENSE.md", "RUBRIC.md", "DECISIONS.md", "RESEARCH.md", "PLAN.md", "FINAL_STATUS.md", "Makefile", "requirements.txt", ".gitignore"]
 SKIP_EXTS = {".flac", ".mp3", ".ogg", ".m4a", ".aac", ".tar.gz", ".pyc", ".pyo", ".zip"}
 
 
