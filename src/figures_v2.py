@@ -139,7 +139,7 @@ def plot_causal_ablations(abl_csv: Path, out_path: Path) -> None:
     handles = [
         plt.Rectangle((0, 0), 1, 1, fc=BLUE, label="Resampling / Bandwidth (no phase loss)"),
         plt.Rectangle((0, 0), 1, 1, fc=AMBER, label="Additive 1/f Pink Noise"),
-        plt.Rectangle((0, 0), 1, 1, fc=CRIMSON, label="Phase Destruction (exact magnitude kept)"),
+        plt.Rectangle((0, 0), 1, 1, fc=CRIMSON, label="Phase Regeneration (original magnitude as target)"),
     ]
     fig.legend(handles=handles, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.02), frameon=False, fontsize=8.8)
     fig.suptitle("Isolated Causal Ablations on AudioSeal (LibriSpeech test-clean, n=50 speaker-disjoint pairs)", fontsize=12.4, fontweight="bold", color=INK, y=1.02)

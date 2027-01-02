@@ -225,7 +225,7 @@ def build_slides(v2_dir: Path, fig_dir: Path, demos_dir: Path, out_path: Path) -
     if f4.exists():
         s.shapes.add_picture(str(f4), Inches(0.82), Inches(1.75), width=Inches(11.7))
     add_footer(s, 9, TOTAL)
-    add_notes(s, "This is our strongest causal result: resampling (16->8->16k) and 4 kHz low-pass filtering leave AudioSeal at 1.000 / BER 0.000. Griffin-Lim phase reconstruction alone drops detection to 0.053 (BER 0.320) while keeping WB-PESQ = 3.63.")
+    add_notes(s, "Resampling (16->8->16k) and 4 kHz low-pass filtering leave AudioSeal at 1.000 / BER 0.000. Griffin-Lim reconstruction (original magnitude as target) sharply weakens AudioSeal: mean probability drops to 0.053 (BER 0.320, WB-PESQ 3.63), with detection at 2% (pooled) or 36% (clean-only). Because Griffin-Lim only approximates the target magnitude, this points to phase as the main factor rather than fully isolating it.")
 
     # 10. Noise Finding
     s = prs.slides.add_slide(blank); set_bg(s, BG)
@@ -324,7 +324,7 @@ def build_slides(v2_dir: Path, fig_dir: Path, demos_dir: Path, out_path: Path) -
     add_text(s, 0.9, 2.0, 11.4, 3.8, [
         "1.  Ultra-low-bitrate neural codecs erase post-hoc waveform watermarks while preserving usable speech.",
         "2.  Negative-control drift makes per-codec FPR reporting mandatory—raw detection probability misleads.",
-        "3.  Causal ablations isolate phase regeneration (not resampling or bandwidth) as sufficient to launder AudioSeal.",
+        "3.  Ablations point to phase regeneration—not resampling or bandwidth—as sharply weakening AudioSeal (Griffin-Lim: 2% pooled / 36% clean-only).",
         "4.  Future defenses should embed inside codec-invariant latent spaces (e.g., Latent-Mark, NeuMark).",
     ], size=20, color=RGBColor(0xE2, 0xE8, 0xF0), space=22)
     add_text(s, 0.9, 5.75, 11.4, 0.6, [

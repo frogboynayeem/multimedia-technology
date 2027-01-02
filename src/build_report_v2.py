@@ -143,8 +143,8 @@ def build_report(v2_dir: Path, fig_dir: Path, out_path: Path) -> None:
         f"whereas WavTokenizer (0.9 kbps) reduces TPR to {val('audioseal', 'wavtok_0.9k', 'tpr_pooled', '.2f')} (AUROC = {val('audioseal', 'wavtok_0.9k', 'auroc', '.3f')}) "
         f"while preserving STOI = {val('audioseal', 'wavtok_0.9k', 'stoi_mean', '.3f')}. "
         f"Isolated single-factor causal ablations (n=50 pairs) demonstrate that resampling (16→8→16 kHz) and low-pass filtering (4 kHz) leave AudioSeal intact "
-        f"(mean det. prob. = 1.000, BER = 0.000), while phase reconstruction alone (Griffin-Lim, 32 iterations, exact original magnitude) collapses detection to 0.053 "
-        f"(BER = 0.320) at WB-PESQ = 3.63.",
+        f"(mean det. prob. = 1.000, BER = 0.000), while Griffin-Lim reconstruction (32 iterations, original magnitude as target) sharply weakens detection "
+        f"(mean det. prob. = 0.053, BER = 0.320; TPR = 2% pooled, 36% clean-only) at WB-PESQ = 3.63.",
         s_body,
     ))
 
@@ -258,7 +258,7 @@ def build_report(v2_dir: Path, fig_dir: Path, out_path: Path) -> None:
 
     story.append(PageBreak())
     add_fig("fig_v2_threshold_sensitivity.png", "Figure 3. Measured test TPR and FPR under pooled, clean-only, and per-condition 1% FPR thresholds. Clean-only calibration exposes severe false-positive drift under neural codecs.")
-    add_fig("fig_v2_causal_ablations.png", "Figure 4. Isolated single-factor causal ablations on AudioSeal (test-clean, n = 50 speaker-disjoint pairs). Resampling and low-pass filtering preserve detection completely; phase reconstruction alone (Griffin-Lim) collapses detection while retaining WB-PESQ = 3.63.")
+    add_fig("fig_v2_causal_ablations.png", "Figure 4. Isolated single-factor causal ablations on AudioSeal (test-clean, n = 50 speaker-disjoint pairs). Resampling and low-pass filtering preserve detection completely; Griffin-Lim reconstruction (original magnitude as target) sharply weakens detection (2% pooled, 36% clean-only) while retaining WB-PESQ = 3.63.")
 
     if not paired_df.empty:
         story.append(Paragraph("Paired Comparisons vs. Opus 12 kbps (BH-FDR Corrected)", s_h2))
@@ -295,7 +295,7 @@ def build_report(v2_dir: Path, fig_dir: Path, out_path: Path) -> None:
         "Across multiple watermarking schemes and modern neural codecs, ultra-low-bitrate neural resynthesis creates a genuine provenance gap: "
         "it degrades or erases post-hoc waveform watermarks while preserving high intelligibility, speaker similarity, and low ASR word error rate. "
         "Calibration sensitivity analysis further shows why unwatermarked negative controls must be evaluated under every codec condition. "
-        "Finally, our single-factor causal ablations isolate <b>phase regeneration</b>—not resampling or bandwidth truncation—as sufficient to launder AudioSeal at near-transparent speech quality. "
+        "Finally, our ablations point to <b>phase regeneration</b>—not resampling or bandwidth truncation—as the main factor sharply weakening AudioSeal (Griffin-Lim: 2% detected at the pooled threshold, 36% at the clean-only threshold; note Griffin-Lim only approximates the target magnitude). "
         "Future work should benchmark codec-latent watermarks (Latent-Mark, NeuMark), multilingual noisy speech (MUSAN, AISHELL-1), and live messaging channels.",
         s_body,
     ))
