@@ -45,7 +45,7 @@
 
 ### Core Causal Ablation (`local_ablations.csv`, AudioSeal, `n=50` pairs)
 - Resampling (`16→24→16k`, `16→8→16k`) & low-pass (`7 / 6 / 4 kHz`): **mean prob = 1.000, BER = 0.000**.
-- **Griffin-Lim phase reconstruction (32 iters, exact original magnitude):** **mean prob = 0.053, BER = 0.320, PESQ = 3.63, STOI = 0.933**.
+- **Griffin-Lim phase reconstruction (32 iters, exact original magnitude):** sharply weakens AudioSeal — **mean prob = 0.053, BER = 0.320, PESQ = 3.63, STOI = 0.933** (`TPR = 0.020` [1/50 = 2%, `FPR = 0.000`] at pooled `τ = 0.3646`; `TPR = 0.360` [18/50 = 36%, `FPR = 0.020`] at clean-only `τ = 0.0301`).
 - Random STFT phase: **mean prob = 0.001, BER = 0.271, PESQ = 1.47**.
 - 1/f pink noise: `10 dB` → prob `0.263`, BER `0.079`; `0 dB` → prob `0.058`, BER `0.212`.
 
@@ -76,7 +76,7 @@
 11. **Why do you use speaker-level bootstrap CIs and Benjamini–Hochberg FDR?**
     Multiple clips from the same speaker are correlated, so utterance-level CIs would be too narrow. Resampling by **speaker** accounts for that correlation, and **BH-FDR** controls false discoveries across all 22 paired comparisons against `opus_12k` (`q_fdr = 0.0016` for neural codecs vs `opus_12k`).
 12. **What *caused* AudioSeal to fail—resampling, bandwidth loss, or phase loss?**
-    Our isolated ablations (`local_ablations.csv`, `n=50` pairs) prove it is **phase regeneration**, not resampling or bandwidth. Resampling (`16→8→16k`) and 4 kHz low-pass filtering keep AudioSeal at **1.000 / BER 0.000**, whereas Griffin-Lim phase reconstruction (keeping the *exact* original magnitude!) drops detection to **0.053 (BER 0.320)** at high quality (**PESQ 3.63, STOI 0.933**).
+    Our isolated ablations (`local_ablations.csv`, `n=50` pairs) point to **phase regeneration**, not resampling or bandwidth. Resampling (`16→8→16k`) and 4 kHz low-pass filtering keep AudioSeal at **1.000 / BER 0.000**, whereas Griffin-Lim phase reconstruction (keeping the *exact* original magnitude!) **sharply weakens** AudioSeal—dropping mean detection probability to **0.053 (BER 0.320)** at high quality (**PESQ 3.63, STOI 0.933**), with detection rate falling to **2% (`1/50`, `FPR = 0.000`)** at the pooled threshold (`τ = 0.3646`) or **36% (`18/50`, `FPR = 0.020`)** at the clean-only threshold (`τ = 0.0301`).
 13. **What about `WavMark`? Why is it only in `dev-clean`?**
     `WavMark`'s sliding-window decoder took ~38 minutes for 5 conditions on a T4 GPU, hitting Kaggle's 60-minute cap after 4 `dev-clean` conditions (`ref_wav` `1.000`, `opus_24k` `1.000`, `opus_12k` `0.248`, `opus_6k` `0.000`; `neg=0.000`). Even there, `WavMark` was *more* fragile than AudioSeal and Perth on `opus_12k`. We report it honestly as supplementary rather than inventing missing rows.
 14. **Why were `SilentCipher`, `DAC`, and `ViSQOL` not in the final tables?**

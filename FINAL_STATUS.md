@@ -14,7 +14,7 @@
 - **Third Watermark — WavMark (Supplementary `dev-clean` Check):**
   - 4/10 `dev-clean` conditions completed before Kaggle's 60-min cap (`800` rows): `ref_wav` `1.000`, `opus_24k` `1.000`, `opus_12k` `0.248`, `opus_6k` `0.000` (`neg = 0.000`).
 - **Isolated Causal Ablations (`results/v2/local_ablations.csv`):**
-  - 10/10 conditions × 50 speaker-disjoint `test-clean` pairs (`1,000` rows): proves **phase regeneration** (Griffin-Lim: det `0.053`, BER `0.320`, PESQ `3.63`, STOI `0.933`)—not resampling or 4 kHz low-pass filtering (`1.000`, BER `0.000`)—is sufficient to launder AudioSeal.
+  - 10/10 conditions × 50 speaker-disjoint `test-clean` pairs (`1,000` rows): shows **phase regeneration** (Griffin-Lim: mean det `0.053`, BER `0.320`, PESQ `3.63`, STOI `0.933`)—not resampling or 4 kHz low-pass filtering (`1.000`, BER `0.000`)—**sharply weakens** AudioSeal, reducing detection to **2% (`1/50`, `FPR = 0.000`)** under the pooled threshold (`τ = 0.3646`) and **36% (`18/50`, `FPR = 0.020`)** under the clean-only threshold (`τ = 0.0301`).
 - **Statistical Rigor (`results/v2/analysis_v2` outputs):**
   - 3 threshold policies (`pooled`, `clean_only`, `per_condition`) calibrated on `dev-clean` only, with **measured test FPR beside every TPR**.
   - 2,000-resample speaker-level cluster bootstrap 95% CIs + Benjamini–Hochberg FDR correction (`results/v2/paired_diffs_v2.csv`).
