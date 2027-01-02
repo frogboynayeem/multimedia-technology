@@ -28,7 +28,7 @@ This measurement study evaluates how traditional and ultra-low-bitrate neural au
   - WavTokenizer (75 tok/s): `~0.90` kbps
   - SNAC (24 kHz): `~0.98` kbps
   - Kyutai Mimi: `~1.10` kbps
-- **Isolated Causal Ablations (`results/v2/local_ablations.csv`, AudioSeal, `n=50` speaker-disjoint pairs):** resampling (`16→24→16k`, `16→8→16k`), Butterworth low-pass (`7`, `6`, `4` kHz), random STFT phase, **Griffin-Lim phase reconstruction (32 iters, exact original magnitude)**, and `1/f` pink noise (`10 dB`, `0 dB` SNR).
+- **Isolated Causal Ablations (`results/v2/local_ablations.csv`, AudioSeal, `n=50` speaker-disjoint pairs):** resampling (`16→24→16k`, `16→8→16k`), Butterworth low-pass (`7`, `6`, `4` kHz), random STFT phase, **Griffin-Lim phase reconstruction (32 iters, original magnitude as target)**, and `1/f` pink noise (`10 dB`, `0 dB` SNR).
 
 ### Key Protocol Choices
 - **Speaker-disjoint splits:** `dev-clean` (`500` utterances, `40` speakers, seed `42`) strictly for detector calibration; `test-clean` (`500` utterances, `40` disjoint speakers, seed `44`) strictly for evaluation. Zero overlap is enforced by `pytest`.
@@ -39,7 +39,7 @@ This measurement study evaluates how traditional and ultra-low-bitrate neural au
 ### Headline Findings (`test-clean`, pooled `τ_audioseal = 0.3646`)
 - `wavtok_0.9k`, `snac_0.98k`, and `mimi_1.1k` drop both AudioSeal and Perth detection to **`TPR = 0.000`** (AudioSeal AUROC `0.448–0.512`), while speech remains intelligible (STOI `0.892–0.905`), speaker-preserving (WavLM-SV `0.954–0.966`), and transcribable (WER `3.6–6.5%`).
 - **Detector × codec negative-control drift:** On AudioSeal, `encodec_1.5k` clean speech reaches **`FPR = 0.896`** under a clean-only threshold (`τ = 0.0301`), inflating the pooled threshold to `0.3646` (which cuts `mp3_12k` pooled TPR to `0.560` despite AUROC `0.9986`). On Perth, EnCodec has `0.000` FPR while `mp3_12k` (8 kHz) reaches `FPR = 0.140`.
-- **Causal mechanism:** Resampling (`16→8→16k`) and `4 kHz` low-pass leave AudioSeal intact (`mean det. prob. = 1.000`, `BER = 0.000`), while **Griffin-Lim phase reconstruction alone sharply weakens AudioSeal** — mean detection probability drops to `0.053` (`BER = 0.320`, WB-PESQ `3.63`, STOI `0.933`), yielding **`TPR = 0.020` (1/50 = 2%, `FPR = 0.000`)** under the pooled threshold (`τ = 0.3646`) and **`TPR = 0.360` (18/50 = 36%, `FPR = 0.020`)** under the clean-only threshold (`τ = 0.0301`).
+- **Causal mechanism:** Resampling (`16→8→16k`) and `4 kHz` low-pass leave AudioSeal intact (`mean det. prob. = 1.000`, `BER = 0.000`), while **Griffin-Lim reconstruction sharply weakens AudioSeal** — mean detection probability drops to `0.053` (`BER = 0.320`, WB-PESQ `3.63`, STOI `0.933`), yielding **`TPR = 0.020` (1/50 = 2%, `FPR = 0.000`)** under the pooled threshold (`τ = 0.3646`) and **`TPR = 0.360` (18/50 = 36%, `FPR = 0.020`)** under the clean-only threshold (`τ = 0.0301`). Because Griffin-Lim output only approximates the target magnitude, this points to phase as the main factor rather than fully isolating it.
 
 ## Repository Structure
 
@@ -87,6 +87,8 @@ python3 -m src.package_zip --out deliverables/MoshfiqurRahmanNayeem+2023030060_c
 # 5. Verify claims against saved outputs
 python3 -m src.check_claims --results-dir results/v2 --docs README.md DEFENSE.md FINAL_STATUS.md
 ```
+
+Notes: GPU inference ran on Kaggle (`src/kaggle_v2_*.py`) and requires packages not listed in `requirements.txt`. The manifests contain absolute `/home/antigravity/...` audio paths, and the `Makefile` targets still run the archived v1 pipeline.
 
 ## Dataset & Model Licenses
 
