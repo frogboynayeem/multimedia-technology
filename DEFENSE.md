@@ -45,7 +45,7 @@
 
 ### Core Causal Ablation (`local_ablations.csv`, AudioSeal, `n=50` pairs)
 - Resampling (`16→24→16k`, `16→8→16k`) & low-pass (`7 / 6 / 4 kHz`): **mean prob = 1.000, BER = 0.000**.
-- **Griffin-Lim phase reconstruction (32 iters, exact original magnitude):** sharply weakens AudioSeal — **mean prob = 0.053, BER = 0.320, PESQ = 3.63, STOI = 0.933** (`TPR = 0.020` [1/50 = 2%, `FPR = 0.000`] at pooled `τ = 0.3646`; `TPR = 0.360` [18/50 = 36%, `FPR = 0.020`] at clean-only `τ = 0.0301`).
+- **Griffin-Lim phase reconstruction (32 iters, original magnitude as target):** sharply weakens AudioSeal — **mean prob = 0.053, BER = 0.320, PESQ = 3.63, STOI = 0.933** (`TPR = 0.020` [1/50 = 2%, `FPR = 0.000`] at pooled `τ = 0.3646`; `TPR = 0.360` [18/50 = 36%, `FPR = 0.020`] at clean-only `τ = 0.0301`).
 - Random STFT phase: **mean prob = 0.001, BER = 0.271, PESQ = 1.47**.
 - 1/f pink noise: `10 dB` → prob `0.263`, BER `0.079`; `0 dB` → prob `0.058`, BER `0.212`.
 
